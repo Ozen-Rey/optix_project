@@ -4,15 +4,9 @@
 #include <vector>
 
 #include "rtco/core/cost_matrix.hpp"
+#include "rtco/core/neighbor.hpp"
 
 namespace rtco {
-
-struct alignas(16) Neighbor {
-  std::uint32_t node_id = 0;
-  float cost = 0.0F;
-  std::uint32_t flags = 0;
-  std::uint32_t padding = 0;
-};
 
 class CandidateTable {
 public:
@@ -38,4 +32,3 @@ private:
 };
 
 } // namespace rtco
-

@@ -1,17 +1,11 @@
 #include "rtco/optix/optix_context.hpp"
 
-#if defined(RTCO_HAS_OPTIX)
-#include <optix.h>
-#endif
-
 namespace rtco {
 
 OptixContext::OptixContext() {
-#if defined(RTCO_HAS_OPTIX)
-  initialized_ = optixInit() == OPTIX_SUCCESS;
-#else
+  // Checkpoint 1 only verifies build-time CUDA/OptiX plumbing. A real OptiX
+  // device context is intentionally left unimplemented.
   initialized_ = false;
-#endif
 }
 
 bool OptixContext::initialized() const noexcept {
@@ -19,4 +13,3 @@ bool OptixContext::initialized() const noexcept {
 }
 
 } // namespace rtco
-

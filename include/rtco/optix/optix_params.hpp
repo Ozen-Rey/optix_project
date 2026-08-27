@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-#include "rtco/core/candidate_table.hpp"
+#include "rtco/core/neighbor.hpp"
 
 #if defined(RTCO_HAS_CUDA)
 #include <vector_types.h>
@@ -42,4 +42,3 @@ struct OptixParams {
 };
 
 } // namespace rtco
-

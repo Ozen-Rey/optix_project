@@ -18,6 +18,7 @@ public:
   [[nodiscard]] void* data() noexcept;
   [[nodiscard]] const void* data() const noexcept;
   [[nodiscard]] std::size_t size_bytes() const noexcept;
+  [[nodiscard]] bool empty() const noexcept;
 
 private:
   void release() noexcept;
@@ -27,4 +28,3 @@ private:
 };
 
 } // namespace rtco
-

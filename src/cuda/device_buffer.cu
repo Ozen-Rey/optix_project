@@ -2,13 +2,16 @@
 
 #include <cuda_runtime.h>
 
+#include "rtco/cuda/cuda_error.hpp"
+
 #include <utility>
 
 namespace rtco {
 
-DeviceBuffer::DeviceBuffer(std::size_t bytes) : bytes_(bytes) {
-  if (bytes_ > 0) {
-    cudaMalloc(&ptr_, bytes_);
+DeviceBuffer::DeviceBuffer(std::size_t bytes) {
+  if (bytes > 0) {
+    RTCO_CUDA_CHECK(cudaMalloc(&ptr_, bytes));
+    bytes_ = bytes;
   }
 }
 
@@ -40,13 +43,16 @@ std::size_t DeviceBuffer::size_bytes() const noexcept {
   return bytes_;
 }
 
+bool DeviceBuffer::empty() const noexcept {
+  return ptr_ == nullptr || bytes_ == 0U;
+}
+
 void DeviceBuffer::release() noexcept {
   if (ptr_ != nullptr) {
-    cudaFree(ptr_);
+    (void)cudaFree(ptr_);
     ptr_ = nullptr;
     bytes_ = 0;
   }
 }
 
 } // namespace rtco
-

@@ -27,6 +27,7 @@ BeamResult solve_with_cpu_beam_search(
     std::uint32_t start_node,
     std::uint32_t beam_width) {
   assert(costs.size() == candidates.size());
+  (void)candidates;
   if (costs.size() == 0U || start_node >= costs.size() || beam_width == 0U) {
     BeamResult invalid;
     invalid.best_cost = std::numeric_limits<float>::infinity();

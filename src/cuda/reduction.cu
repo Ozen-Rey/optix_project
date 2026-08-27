@@ -2,7 +2,11 @@
 
 #include <cuda_runtime.h>
 
+#include "rtco/cuda/cuda_error.hpp"
+#include "rtco/cuda/device_buffer.hpp"
+
 #include <limits>
+#include <utility>
 
 namespace rtco {
 namespace {
@@ -40,30 +44,33 @@ __global__ void reduce_min_kernel(const float* values, float* block_best, std::s
 void reduce_min_distance_cuda(const float* device_candidates, float* device_output, std::size_t count) {
   if (count == 0U) {
     const float inf = std::numeric_limits<float>::infinity();
-    cudaMemcpy(device_output, &inf, sizeof(float), cudaMemcpyHostToDevice);
+    RTCO_CUDA_CHECK(cudaMemcpy(device_output, &inf, sizeof(float), cudaMemcpyHostToDevice));
     return;
   }
 
   constexpr int threads = 256;
   auto blocks = static_cast<int>((count + (threads * 2U - 1U)) / (threads * 2U));
 
-  float* block_best = nullptr;
-  cudaMalloc(&block_best, static_cast<std::size_t>(blocks) * sizeof(float));
+  DeviceBuffer ping(static_cast<std::size_t>(blocks) * sizeof(float));
+  DeviceBuffer pong(static_cast<std::size_t>(blocks) * sizeof(float));
+  auto* input = static_cast<float*>(ping.data());
+  auto* output = static_cast<float*>(pong.data());
 
   // Future PTX optimization point: candidate reduction can be specialized after
   // profiler evidence shows this generic block reduction is a bottleneck.
-  reduce_min_kernel<<<blocks, threads, threads * sizeof(float)>>>(device_candidates, block_best, count);
+  reduce_min_kernel<<<blocks, threads, threads * sizeof(float)>>>(device_candidates, input, count);
+  RTCO_CUDA_CHECK_KERNEL("reduce_min_kernel initial pass");
 
   std::size_t remaining = static_cast<std::size_t>(blocks);
   while (remaining > 1U) {
     blocks = static_cast<int>((remaining + (threads * 2U - 1U)) / (threads * 2U));
-    reduce_min_kernel<<<blocks, threads, threads * sizeof(float)>>>(block_best, block_best, remaining);
+    reduce_min_kernel<<<blocks, threads, threads * sizeof(float)>>>(input, output, remaining);
+    RTCO_CUDA_CHECK_KERNEL("reduce_min_kernel reduction pass");
     remaining = static_cast<std::size_t>(blocks);
+    std::swap(input, output);
   }
 
-  cudaMemcpy(device_output, block_best, sizeof(float), cudaMemcpyDeviceToDevice);
-  cudaFree(block_best);
+  RTCO_CUDA_CHECK(cudaMemcpy(device_output, input, sizeof(float), cudaMemcpyDeviceToDevice));
 }
 
 } // namespace rtco
-
