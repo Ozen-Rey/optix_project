@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <type_traits>
 
 namespace rtco {
 
@@ -14,5 +15,6 @@ struct AABBObstacle {
   std::uint32_t id = 0;
 };
 
-} // namespace rtco
+static_assert(std::is_trivially_copyable_v<AABBObstacle>);
 
+} // namespace rtco

@@ -80,6 +80,7 @@ add_library(rtco_core
   src/geometry/geometry_scene.cpp
   src/geometry/geometry_builder.cpp
   src/geometry/embedding.cpp
+  src/geometry/feasibility_oracle.cpp
   src/solver/cpu_bruteforce_tsp.cpp
   src/solver/cpu_beam_search.cpp
   src/solver/tour_utils.cpp
@@ -98,6 +99,7 @@ if(RTCO_HAS_CUDA)
     src/cuda/reduction.cu
     src/cuda/gpu_candidates.cu
     src/cuda/device_buffer.cu
+    src/cuda/cuda_feasibility_oracle.cu
     src/solver/gpu_search_stub.cu
   )
   add_library(rtco::cuda ALIAS rtco_cuda)
@@ -113,6 +115,7 @@ if(RTCO_HAS_OPTIX)
     src/optix/optix_pipeline.cpp
     src/optix/optix_sbt.cpp
     src/optix/optix_geometry.cpp
+    src/optix/optix_feasibility_oracle.cpp
   )
   add_library(rtco::optix ALIAS rtco_optix)
   target_include_directories(rtco_optix PUBLIC include)
@@ -122,7 +125,17 @@ if(RTCO_HAS_OPTIX)
   rtco_add_optix_device_programs(rtco_optix RTCO_OPTIX_DEVICE_PROGRAM_OUTPUTS
     "${CMAKE_CURRENT_SOURCE_DIR}/optix_kernels/visibility_raygen.cu"
     "${CMAKE_CURRENT_SOURCE_DIR}/optix_kernels/visibility_miss.cu"
-    "${CMAKE_CURRENT_SOURCE_DIR}/optix_kernels/visibility_closesthit.cu")
+    "${CMAKE_CURRENT_SOURCE_DIR}/optix_kernels/visibility_closesthit.cu"
+    "${CMAKE_CURRENT_SOURCE_DIR}/optix_kernels/visibility_intersection.cu")
+  list(GET RTCO_OPTIX_DEVICE_PROGRAM_OUTPUTS 0 RTCO_OPTIX_VISIBILITY_RAYGEN_PATH)
+  list(GET RTCO_OPTIX_DEVICE_PROGRAM_OUTPUTS 1 RTCO_OPTIX_VISIBILITY_MISS_PATH)
+  list(GET RTCO_OPTIX_DEVICE_PROGRAM_OUTPUTS 2 RTCO_OPTIX_VISIBILITY_CLOSESTHIT_PATH)
+  list(GET RTCO_OPTIX_DEVICE_PROGRAM_OUTPUTS 3 RTCO_OPTIX_VISIBILITY_INTERSECTION_PATH)
+  target_compile_definitions(rtco_optix PRIVATE
+    RTCO_OPTIX_VISIBILITY_RAYGEN_PATH="${RTCO_OPTIX_VISIBILITY_RAYGEN_PATH}"
+    RTCO_OPTIX_VISIBILITY_MISS_PATH="${RTCO_OPTIX_VISIBILITY_MISS_PATH}"
+    RTCO_OPTIX_VISIBILITY_CLOSESTHIT_PATH="${RTCO_OPTIX_VISIBILITY_CLOSESTHIT_PATH}"
+    RTCO_OPTIX_VISIBILITY_INTERSECTION_PATH="${RTCO_OPTIX_VISIBILITY_INTERSECTION_PATH}")
 endif()
 
 message(STATUS "")

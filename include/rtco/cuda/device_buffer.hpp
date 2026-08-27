@@ -15,6 +15,9 @@ public:
   DeviceBuffer(DeviceBuffer&& other) noexcept;
   DeviceBuffer& operator=(DeviceBuffer&& other) noexcept;
 
+  void reserve(std::size_t bytes);
+  void reset() noexcept;
+
   [[nodiscard]] void* data() noexcept;
   [[nodiscard]] const void* data() const noexcept;
   [[nodiscard]] std::size_t size_bytes() const noexcept;

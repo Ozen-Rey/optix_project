@@ -15,8 +15,14 @@ target_compile_definitions(bench_heuristic_comparison
   PRIVATE RTCO_BENCHMARK_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
 )
 
+target_compile_definitions(bench_cuda_vs_optix_visibility
+  PRIVATE RTCO_BENCHMARK_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
+)
+
 if(TARGET rtco::cuda)
   target_link_libraries(bench_cpu_vs_cuda_candidates PRIVATE rtco::cuda)
+  target_link_libraries(bench_cuda_vs_optix_visibility PRIVATE rtco::cuda)
+  target_compile_definitions(bench_cuda_vs_optix_visibility PRIVATE RTCO_HAS_CUDA=1)
 endif()
 
 if(TARGET rtco::optix)

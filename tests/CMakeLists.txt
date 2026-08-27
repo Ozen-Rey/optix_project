@@ -16,6 +16,7 @@ set(RTCO_TEST_SOURCES
   test_cpu_beam_search.cpp
   test_heuristics.cpp
   test_heuristic_benchmark_limits.cpp
+  test_feasibility_oracle.cpp
 )
 
 if(TARGET rtco::cuda)
@@ -28,6 +29,11 @@ target_link_libraries(rtco_tests PRIVATE rtco::core Catch2::Catch2WithMain)
 if(TARGET rtco::cuda)
   target_link_libraries(rtco_tests PRIVATE rtco::cuda CUDA::cudart)
   target_compile_definitions(rtco_tests PRIVATE RTCO_TEST_HAS_CUDA=1)
+endif()
+
+if(TARGET rtco::optix)
+  target_link_libraries(rtco_tests PRIVATE rtco::optix)
+  target_compile_definitions(rtco_tests PRIVATE RTCO_TEST_HAS_OPTIX=1)
 endif()
 
 add_test(NAME rtco_tests COMMAND rtco_tests)

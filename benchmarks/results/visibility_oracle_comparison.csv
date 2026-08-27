@@ -1,0 +1,49 @@
+backend,available,unavailable_reason,obstacles,queries,requested_occlusion_rate,measured_occlusion_rate,locality,length,scene_upload_us,gas_build_us,query_upload_us,device_us,result_download_us,end_to_end_us,throughput_qps,allocated_bytes,correct
+cpu_linear,1,,8,128,0.25,0.390625,random,short,0,0,0,0,0,1,128000000.00,224,1
+cuda_linear,0,CUDA support was not compiled into this build.,8,128,0.25,0.390625,random,short,0,0,0,0,0,0,0.00,0,0
+optix_aabb,0,OptiX support was not compiled into this build.,8,128,0.25,0.390625,random,short,0,0,0,0,0,0,0.00,0,0
+cpu_linear,1,,8,128,0.25,0.390625,random,long,0,0,0,0,0,1,128000000.00,224,1
+cuda_linear,0,CUDA support was not compiled into this build.,8,128,0.25,0.390625,random,long,0,0,0,0,0,0,0.00,0,0
+optix_aabb,0,OptiX support was not compiled into this build.,8,128,0.25,0.390625,random,long,0,0,0,0,0,0,0.00,0,0
+cpu_linear,1,,8,128,0.75,0.804688,random,short,0,0,0,0,0,0,0.00,224,1
+cuda_linear,0,CUDA support was not compiled into this build.,8,128,0.75,0.804688,random,short,0,0,0,0,0,0,0.00,0,0
+optix_aabb,0,OptiX support was not compiled into this build.,8,128,0.75,0.804688,random,short,0,0,0,0,0,0,0.00,0,0
+cpu_linear,1,,8,128,0.75,0.804688,random,long,0,0,0,0,0,0,0.00,224,1
+cuda_linear,0,CUDA support was not compiled into this build.,8,128,0.75,0.804688,random,long,0,0,0,0,0,0,0.00,0,0
+optix_aabb,0,OptiX support was not compiled into this build.,8,128,0.75,0.804688,random,long,0,0,0,0,0,0,0.00,0,0
+cpu_linear,1,,8,1024,0.25,0.267578,random,short,0,0,0,0,0,10,102400000.00,224,1
+cuda_linear,0,CUDA support was not compiled into this build.,8,1024,0.25,0.267578,random,short,0,0,0,0,0,0,0.00,0,0
+optix_aabb,0,OptiX support was not compiled into this build.,8,1024,0.25,0.267578,random,short,0,0,0,0,0,0,0.00,0,0
+cpu_linear,1,,8,1024,0.25,0.267578,random,long,0,0,0,0,0,9,113777777.78,224,1
+cuda_linear,0,CUDA support was not compiled into this build.,8,1024,0.25,0.267578,random,long,0,0,0,0,0,0,0.00,0,0
+optix_aabb,0,OptiX support was not compiled into this build.,8,1024,0.25,0.267578,random,long,0,0,0,0,0,0,0.00,0,0
+cpu_linear,1,,8,1024,0.75,0.755859,random,short,0,0,0,0,0,6,170666666.67,224,1
+cuda_linear,0,CUDA support was not compiled into this build.,8,1024,0.75,0.755859,random,short,0,0,0,0,0,0,0.00,0,0
+optix_aabb,0,OptiX support was not compiled into this build.,8,1024,0.75,0.755859,random,short,0,0,0,0,0,0,0.00,0,0
+cpu_linear,1,,8,1024,0.75,0.755859,random,long,0,0,0,0,0,6,170666666.67,224,1
+cuda_linear,0,CUDA support was not compiled into this build.,8,1024,0.75,0.755859,random,long,0,0,0,0,0,0,0.00,0,0
+optix_aabb,0,OptiX support was not compiled into this build.,8,1024,0.75,0.755859,random,long,0,0,0,0,0,0,0.00,0,0
+cpu_linear,1,,64,128,0.25,0.390625,random,short,0,0,0,0,0,8,16000000.00,1792,1
+cuda_linear,0,CUDA support was not compiled into this build.,64,128,0.25,0.390625,random,short,0,0,0,0,0,0,0.00,0,0
+optix_aabb,0,OptiX support was not compiled into this build.,64,128,0.25,0.390625,random,short,0,0,0,0,0,0,0.00,0,0
+cpu_linear,1,,64,128,0.25,0.390625,random,long,0,0,0,0,0,8,16000000.00,1792,1
+cuda_linear,0,CUDA support was not compiled into this build.,64,128,0.25,0.390625,random,long,0,0,0,0,0,0,0.00,0,0
+optix_aabb,0,OptiX support was not compiled into this build.,64,128,0.25,0.390625,random,long,0,0,0,0,0,0,0.00,0,0
+cpu_linear,1,,64,128,0.75,0.804688,random,short,0,0,0,0,0,5,25600000.00,1792,1
+cuda_linear,0,CUDA support was not compiled into this build.,64,128,0.75,0.804688,random,short,0,0,0,0,0,0,0.00,0,0
+optix_aabb,0,OptiX support was not compiled into this build.,64,128,0.75,0.804688,random,short,0,0,0,0,0,0,0.00,0,0
+cpu_linear,1,,64,128,0.75,0.804688,random,long,0,0,0,0,0,5,25600000.00,1792,1
+cuda_linear,0,CUDA support was not compiled into this build.,64,128,0.75,0.804688,random,long,0,0,0,0,0,0,0.00,0,0
+optix_aabb,0,OptiX support was not compiled into this build.,64,128,0.75,0.804688,random,long,0,0,0,0,0,0,0.00,0,0
+cpu_linear,1,,64,1024,0.25,0.267578,random,short,0,0,0,0,0,75,13653333.33,1792,1
+cuda_linear,0,CUDA support was not compiled into this build.,64,1024,0.25,0.267578,random,short,0,0,0,0,0,0,0.00,0,0
+optix_aabb,0,OptiX support was not compiled into this build.,64,1024,0.25,0.267578,random,short,0,0,0,0,0,0,0.00,0,0
+cpu_linear,1,,64,1024,0.25,0.267578,random,long,0,0,0,0,0,79,12962025.32,1792,1
+cuda_linear,0,CUDA support was not compiled into this build.,64,1024,0.25,0.267578,random,long,0,0,0,0,0,0,0.00,0,0
+optix_aabb,0,OptiX support was not compiled into this build.,64,1024,0.25,0.267578,random,long,0,0,0,0,0,0,0.00,0,0
+cpu_linear,1,,64,1024,0.75,0.755859,random,short,0,0,0,0,0,44,23272727.27,1792,1
+cuda_linear,0,CUDA support was not compiled into this build.,64,1024,0.75,0.755859,random,short,0,0,0,0,0,0,0.00,0,0
+optix_aabb,0,OptiX support was not compiled into this build.,64,1024,0.75,0.755859,random,short,0,0,0,0,0,0,0.00,0,0
+cpu_linear,1,,64,1024,0.75,0.755859,random,long,0,0,0,0,0,39,26256410.26,1792,1
+cuda_linear,0,CUDA support was not compiled into this build.,64,1024,0.75,0.755859,random,long,0,0,0,0,0,0,0.00,0,0
+optix_aabb,0,OptiX support was not compiled into this build.,64,1024,0.75,0.755859,random,long,0,0,0,0,0,0,0.00,0,0

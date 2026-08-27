@@ -31,6 +31,21 @@ DeviceBuffer& DeviceBuffer::operator=(DeviceBuffer&& other) noexcept {
   return *this;
 }
 
+void DeviceBuffer::reserve(std::size_t bytes) {
+  if (bytes <= bytes_) {
+    return;
+  }
+
+  DeviceBuffer replacement(bytes);
+  release();
+  ptr_ = std::exchange(replacement.ptr_, nullptr);
+  bytes_ = std::exchange(replacement.bytes_, 0);
+}
+
+void DeviceBuffer::reset() noexcept {
+  release();
+}
+
 void* DeviceBuffer::data() noexcept {
   return ptr_;
 }

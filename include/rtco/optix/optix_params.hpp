@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-#include "rtco/core/neighbor.hpp"
+#include "rtco/geometry/obstacle.hpp"
 
 #if defined(RTCO_HAS_CUDA)
 #include <vector_types.h>
@@ -26,19 +26,19 @@ namespace rtco {
 struct OptixParams {
   OptixTraversableHandle traversable = 0;
 
-  const float4* city_pos = nullptr;
-  const Neighbor* topk_neighbors = nullptr;
+  const AABBObstacle* obstacles = nullptr;
+  std::uint32_t obstacle_count = 0;
 
-  std::uint32_t num_cities = 0;
-  std::uint32_t k_neighbors = 0;
-  std::uint32_t mode = 0;
+  const float* origin_x = nullptr;
+  const float* origin_y = nullptr;
+  const float* origin_z = nullptr;
+  const float* destination_x = nullptr;
+  const float* destination_y = nullptr;
+  const float* destination_z = nullptr;
 
-  const std::uint32_t* enabled_masks = nullptr;
-
-  float* candidate_distances = nullptr;
-  std::uint32_t* visibility_results = nullptr;
-
-  std::uint32_t seed = 0;
+  std::uint32_t query_count = 0;
+  std::uint8_t* visibility_results = nullptr;
+  float epsilon = 1.0e-8F;
 };
 
 } // namespace rtco

@@ -7,13 +7,13 @@ This project does not claim that RT cores solve NP-hard problems. The hypothesis
 ## Architecture
 
 ```text
-logical constraints  -> BitmaskCircuit
-geometric constraints -> CPU visibility baseline, later OptiX / BVH oracle
-soft costs            -> CostMatrix / CandidateTable
-search                -> CPU beam search now, CUDA heuristic stages later
+logical constraints        -> BitmaskCircuit
+geometric batch oracle     -> FeasibilityOracle: CPU linear, CUDA linear, OptiX AABB GAS
+soft costs                 -> CostMatrix / CandidateTable
+search                     -> CPU beam search now, CUDA heuristic stages later
 ```
 
-The key measurements are branching factor reduction, expanded states, transitions rejected by circuit, transitions rejected by geometry, best solution quality, runtime, CUDA reduction correctness, and OptiX visibility correctness.
+The key measurements are branching factor reduction, expanded states, transitions rejected by circuit, transitions rejected by geometry, best solution quality, runtime, CUDA reduction correctness, and CPU/CUDA/OptiX visibility correctness.
 
 ## Modes
 
@@ -26,6 +26,16 @@ Mode C, Constraint Geometry: geometry represents hard constraints such as visibi
 ## Design Notes
 
 OptiX is not used as a monolithic solver. CUDA or CPU code generates candidate transitions, OptiX verifies geometric visibility, and CPU/CUDA search evaluates cost and state evolution.
+
+The M2 visibility oracle is intentionally isolated from beam search. `FeasibilityOracle` accepts a batch of segment origins and destinations in SoA layout and writes one byte per query: `1` means visible/feasible, `0` means occluded. Backends copy the scene into their own storage on `set_scene`, so callers do not need to keep a `GeometryScene` alive after scene upload. CPU semantics remain the correctness oracle: a segment is occluded when it intersects or touches any AABB, including endpoints on a surface; degenerate segments are occluded only when the point is inside or on an AABB.
+
+M2 backend roles:
+
+```text
+CPU linear   -> correctness oracle, O(queries * obstacles)
+CUDA linear  -> one thread per query, same AABB slab test, no BVH
+OptiX AABB   -> custom primitive AABB GAS, intersection program, first-hit visibility launch
+```
 
 CUDA reduction is separate from OptiX because candidate scoring and min/select operations are ordinary data-parallel reductions, not ray traversal work.
 
@@ -65,3 +75,30 @@ RTCO_ENABLE_CUDA=ON
 RTCO_ENABLE_OPTIX=ON
 ```
 
+CUDA builds require `nvcc` and the CUDA Toolkit. OptiX builds require CUDA plus OptiX SDK headers; `OPTIX_ROOT`, `OptiX_ROOT`, and `OPTIX_SDK_PATH` are supported hints. CMake reports whether CUDA and OptiX are requested, enabled, or disabled, and why.
+
+Release verification examples:
+
+```bash
+cmake -S . -B build-cpu -DCMAKE_BUILD_TYPE=Release -DRTCO_ENABLE_CUDA=OFF -DRTCO_ENABLE_OPTIX=OFF
+cmake --build build-cpu -j
+ctest --test-dir build-cpu --output-on-failure
+
+cmake -S . -B build-cuda -DCMAKE_BUILD_TYPE=Release -DRTCO_ENABLE_CUDA=ON -DRTCO_ENABLE_OPTIX=OFF
+cmake --build build-cuda -j
+ctest --test-dir build-cuda --output-on-failure
+
+cmake -S . -B build-optix -DCMAKE_BUILD_TYPE=Release -DRTCO_ENABLE_CUDA=ON -DRTCO_ENABLE_OPTIX=ON
+cmake --build build-optix -j
+ctest --test-dir build-optix --output-on-failure
+```
+
+Windows generators are multi-config, so add `--config Release` to build and CTest commands.
+
+Quick visibility benchmark:
+
+```bash
+./build/benchmarks/bench_cuda_vs_optix_visibility --quick
+```
+
+The benchmark writes `benchmarks/results/visibility_oracle_comparison.csv` with backend availability, obstacle/query counts, requested and measured occlusion rates, setup/build timings, query upload, device/launch time, result download, end-to-end time, throughput, allocated bytes, and correctness status. Backends that are not compiled or not available at runtime are reported as unavailable instead of being treated as successful measurements.

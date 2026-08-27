@@ -22,6 +22,8 @@ function(_rtco_probe_optix_ir out_var)
   file(MAKE_DIRECTORY "${_rtco_probe_dir}")
   set(_rtco_probe_source "${_rtco_probe_dir}/probe.cu")
   set(_rtco_probe_output "${_rtco_probe_dir}/probe.optixir")
+  set(_rtco_probe_stdout "${_rtco_probe_dir}/probe.stdout.log")
+  set(_rtco_probe_stderr "${_rtco_probe_dir}/probe.stderr.log")
   file(WRITE "${_rtco_probe_source}"
     "#include <optix.h>\n"
     "#include <optix_device.h>\n"
@@ -39,13 +41,25 @@ function(_rtco_probe_optix_ir out_var)
             ${_rtco_include_flags}
             -c "${_rtco_probe_source}" -o "${_rtco_probe_output}"
     RESULT_VARIABLE _rtco_probe_result
-    OUTPUT_QUIET
-    ERROR_QUIET)
+    OUTPUT_VARIABLE _rtco_probe_out
+    ERROR_VARIABLE _rtco_probe_err)
+  file(WRITE "${_rtco_probe_stdout}" "${_rtco_probe_out}")
+  file(WRITE "${_rtco_probe_stderr}" "${_rtco_probe_err}")
 
   if(_rtco_probe_result EQUAL 0)
     set(${out_var} ON PARENT_SCOPE)
   else()
-    set(${out_var} OFF PARENT_SCOPE)
+    set(_rtco_combined_probe_output "${_rtco_probe_out}\n${_rtco_probe_err}")
+    if(_rtco_combined_probe_output MATCHES "(unknown|Unknown|unrecognized|Unrecognized|unsupported|Unsupported).*optix-ir|optix-ir.*(unknown|Unknown|unrecognized|Unrecognized|unsupported|Unsupported)")
+      message(STATUS "nvcc --optix-ir is not supported by this toolchain; probe stderr saved to ${_rtco_probe_stderr}")
+      set(${out_var} OFF PARENT_SCOPE)
+    else()
+      message(FATAL_ERROR
+        "nvcc --optix-ir probe failed for a real compile/configuration error.\n"
+        "stdout: ${_rtco_probe_stdout}\n"
+        "stderr: ${_rtco_probe_stderr}\n"
+        "${_rtco_probe_err}")
+    endif()
   endif()
 endfunction()
 
@@ -66,7 +80,7 @@ function(rtco_add_optix_device_programs target out_var)
     set(_rtco_device_flag --ptx)
     set(_rtco_device_extension ptx)
     set(_rtco_device_format "PTX")
-    message(WARNING "nvcc --optix-ir probe failed; OptiX device programs will be generated as PTX.")
+    message(WARNING "OptiX device programs will be generated as PTX because nvcc --optix-ir is unsupported.")
   endif()
 
   set(_rtco_device_dir "${CMAKE_CURRENT_BINARY_DIR}/optix_kernels")
@@ -92,7 +106,9 @@ function(rtco_add_optix_device_programs target out_var)
       DEPENDS
         "${_rtco_source}"
         "${CMAKE_CURRENT_SOURCE_DIR}/include/rtco/optix/optix_params.hpp"
-        "${CMAKE_CURRENT_SOURCE_DIR}/include/rtco/core/neighbor.hpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/include/rtco/geometry/city.hpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/include/rtco/geometry/obstacle.hpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/include/rtco/geometry/segment_aabb.hpp"
       COMMENT "Compiling ${_rtco_device_format} ${_rtco_source} -> ${_rtco_output}"
       VERBATIM
       COMMAND_EXPAND_LISTS)
